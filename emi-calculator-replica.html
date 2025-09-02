@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMI Calculator - Replica</title>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            background: #f7f7f7;
+            margin: 0;
+            padding: 0;
+        }
+        .main-container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 32px 24px;
+        }
+        h1 {
+            text-align: center;
+            color: #2d3e50;
+            margin-bottom: 32px;
+        }
+        .input-section {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .input-group {
+            flex: 1 1 250px;
+            min-width: 250px;
+            margin-bottom: 24px;
+        }
+        .input-group label {
+            font-weight: 700;
+            color: #2d3e50;
+            margin-bottom: 8px;
+            display: block;
+        }
+        .input-group input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            font-size: 18px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: #f9fafb;
+        }
+        .slider {
+            width: 100%;
+        }
+        .results {
+            display: flex;
+            gap: 32px;
+            margin-top: 32px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .result-box {
+            background: #f1f5f9;
+            border-radius: 8px;
+            padding: 24px;
+            min-width: 220px;
+            text-align: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+        .result-box h2 {
+            margin: 0 0 12px 0;
+            font-size: 20px;
+            color: #007bff;
+        }
+        .result-box p {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3e50;
+            margin: 0;
+        }
+        .schedule-section {
+            margin-top: 48px;
+        }
+        .schedule-section h3 {
+            color: #2d3e50;
+            margin-bottom: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 8px;
+            text-align: right;
+        }
+        th {
+            background: #f1f5f9;
+            color: #2d3e50;
+        }
+        .pie-chart {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto;
+        }
+        .loan-type {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+        .loan-type button {
+            background: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .loan-type button.active {
+            background: #0056b3;
+        }
+        @media (max-width: 700px) {
+            .main-container { padding: 16px 4px; }
+            .input-section, .results { flex-direction: column; gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>EMI Calculator for Home Loan, Car Loan & Personal Loan</h1>
+        <div class="loan-type">
+            <button id="homeBtn" class="active" onclick="setLoanType('home')">Home Loan</button>
+            <button id="personalBtn" onclick="setLoanType('personal')">Personal Loan</button>
+            <button id="carBtn" onclick="setLoanType('car')">Car Loan</button>
+        </div>
+        <div class="input-section">
+            <div class="input-group">
+                <label for="loanAmount">Loan Amount (₹)</label>
+                <input type="number" id="loanAmount" min="10000" max="20000000" value="5000000" oninput="updateSlider('loanAmount')">
+                <input type="range" id="loanAmountSlider" class="slider" min="10000" max="20000000" step="10000" value="5000000" oninput="updateInput('loanAmount')">
+            </div>
+            <div class="input-group">
+                <label for="interestRate">Interest Rate (% p.a.)</label>
+                <input type="number" id="interestRate" min="5" max="20" step="0.01" value="9" oninput="updateSlider('interestRate')">
+                <input type="range" id="interestRateSlider" class="slider" min="5" max="20" step="0.01" value="9" oninput="updateInput('interestRate')">
+            </div>
+            <div class="input-group">
+                <label for="tenure">Loan Tenure (years)</label>
+                <input type="number" id="tenure" min="1" max="30" value="20" oninput="updateSlider('tenure')">
+                <input type="range" id="tenureSlider" class="slider" min="1" max="30" value="20" oninput="updateInput('tenure')">
+            </div>
+        </div>
+        <div class="results">
+            <div class="result-box">
+                <h2>Loan EMI</h2>
+                <p id="emiResult">₹0</p>
+            </div>
+            <div class="result-box">
+                <h2>Total Interest Payable</h2>
+                <p id="interestResult">₹0</p>
+            </div>
+            <div class="result-box">
+                <h2>Total Payment<br>(Principal + Interest)</h2>
+                <p id="totalResult">₹0</p>
+            </div>
+            <div class="result-box">
+                <h2>Break-up</h2>
+                <canvas id="pieChart" class="pie-chart"></canvas>
+            </div>
+        </div>
+        <div class="schedule-section">
+            <h3>EMI Payment Schedule</h3>
+            <div id="schedule"></div>
+        </div>
+    </div>
+    <script>
+        let loanType = 'home';
+        function setLoanType(type) {
+            loanType = type;
+            document.getElementById('homeBtn').classList.remove('active');
+            document.getElementById('personalBtn').classList.remove('active');
+            document.getElementById('carBtn').classList.remove('active');
+            document.getElementById(type+'Btn').classList.add('active');
+            // Optionally, set different defaults for each loan type
+            if(type === 'home') {
+                setValues(5000000, 9, 20);
+            } else if(type === 'personal') {
+                setValues(300000, 12, 5);
+            } else if(type === 'car') {
+                setValues(800000, 10, 7);
+            }
+        }
+        function setValues(amount, rate, tenure) {
+            document.getElementById('loanAmount').value = amount;
+            document.getElementById('loanAmountSlider').value = amount;
+            document.getElementById('interestRate').value = rate;
+            document.getElementById('interestRateSlider').value = rate;
+            document.getElementById('tenure').value = tenure;
+            document.getElementById('tenureSlider').value = tenure;
+            calculateEMI();
+        }
+        function updateSlider(id) {
+            document.getElementById(id+'Slider').value = document.getElementById(id).value;
+            calculateEMI();
+        }
+        function updateInput(id) {
+            document.getElementById(id).value = document.getElementById(id+'Slider').value;
+            calculateEMI();
+        }
+        function calculateEMI() {
+            const P = parseFloat(document.getElementById('loanAmount').value);
+            const annualRate = parseFloat(document.getElementById('interestRate').value);
+            const years = parseInt(document.getElementById('tenure').value);
+            const N = years * 12;
+            const r = annualRate / 12 / 100;
+            const emi = P * r * Math.pow(1 + r, N) / (Math.pow(1 + r, N) - 1);
+            const totalPayment = emi * N;
+            const totalInterest = totalPayment - P;
+            document.getElementById('emiResult').textContent = '₹' + emi.toLocaleString(undefined, {maximumFractionDigits:2});
+            document.getElementById('interestResult').textContent = '₹' + totalInterest.toLocaleString(undefined, {maximumFractionDigits:2});
+            document.getElementById('totalResult').textContent = '₹' + totalPayment.toLocaleString(undefined, {maximumFractionDigits:2});
+            drawPieChart(P, totalInterest);
+            renderSchedule(P, r, N, emi);
+        }
+        function drawPieChart(principal, interest) {
+            const canvas = document.getElementById('pieChart');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const total = principal + interest;
+            const principalAngle = (principal / total) * 2 * Math.PI;
+            // Principal - blue
+            ctx.beginPath();
+            ctx.moveTo(110,110);
+            ctx.arc(110,110,100,0,principalAngle);
+            ctx.closePath();
+            ctx.fillStyle = '#007bff';
+            ctx.fill();
+            // Interest - orange
+            ctx.beginPath();
+            ctx.moveTo(110,110);
+            ctx.arc(110,110,100,principalAngle,2*Math.PI);
+            ctx.closePath();
+            ctx.fillStyle = '#ff9800';
+            ctx.fill();
+            // Legend
+            ctx.font = '16px Roboto';
+            ctx.fillStyle = '#007bff';
+            ctx.fillRect(20,200,20,20);
+            ctx.fillStyle = '#2d3e50';
+            ctx.fillText('Principal', 45, 215);
+            ctx.fillStyle = '#ff9800';
+            ctx.fillRect(120,200,20,20);
+            ctx.fillStyle = '#2d3e50';
+            ctx.fillText('Interest', 145, 215);
+        }
+        function renderSchedule(P, r, N, emi) {
+            let balance = P;
+            let schedule = `<table><tr><th>Month</th><th>Principal</th><th>Interest</th><th>EMI</th><th>Balance</th></tr>`;
+            for(let i=1; i<=N; i++) {
+                const interest = balance * r;
+                const principal = emi - interest;
+                balance -= principal;
+                schedule += `<tr><td>${i}</td><td>₹${principal.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td>₹${interest.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td>₹${emi.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td>₹${Math.max(balance,0).toLocaleString(undefined,{maximumFractionDigits:2})}</td></tr>`;
+                if(i>360) break; // Prevent huge tables for long tenures
+            }
+            schedule += `</table>`;
+            document.getElementById('schedule').innerHTML = schedule;
+        }
+        window.onload = calculateEMI;
+    </script>
+</body>
+</html>
